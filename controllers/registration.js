@@ -1,6 +1,7 @@
 const pool = require('../config/dbconfig');
 const bcrypt = require('bcrypt');
 const logger = require('../logger');
+const { emailSendingQueue } = require('../queues/emailQueue');
 const saltRounds = 10;
 
 
@@ -17,9 +18,33 @@ const register = async (req, res) => {
             VALUES ($1 , $2 , $3 , $4 , $5 , $6 , $7 , $8 , $9 , $10 , $11) 
             RETURNING id , full_name , email , created_at`,
             [full_name, email, phone_number, college_name, state, district, college_document, course, gitHub_id, bio, hashed_pass]);
+
+        const user = result.rows[0];
+        try {
+            await emailSendingQueue.add(
+                "signup",
+                {
+                    to: user.email,
+                    template: "signup",
+                    context: {
+                        recipientName: user.full_name,
+                        loginUrl: process.env.FRONTEND_URL || "http://localhost:5173",
+                    },
+                },
+                { jobId: `signup_${user.id}` }
+            );
+            logger.info("Signup email queued", { userId: user.id });
+        } catch (queueError) {
+            logger.error("Queueing signup email failed", {
+                userId: user.id,
+                error: queueError.message,
+                stack: queueError.stack,
+            });
+        }
+
         res.status(201).json({
             'message': "Registration successful",
-            'user': result.rows[0],
+            'user': user,
         });
 
     } catch (err) {

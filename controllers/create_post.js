@@ -2,7 +2,7 @@ const pool = require("../config/dbconfig");
 const logger = require("../logger");
 
 async function create_post(req, res) {
-    const { title, content, visibility, category, is_flagged, likes_count, comments_count } = req.body;
+    const { content, visibility, category = "DISCUSSION" } = req.body;
 
     const author_id = req.user?.id;
 
@@ -13,10 +13,10 @@ async function create_post(req, res) {
         });
     }
 
-    if (!content || !category) {
+    if (!content?.trim()) {
         return res.status(400).json({
             success: false,
-            message: "Content and category are required."
+            message: "Content is required."
         });
     }
 
@@ -25,21 +25,17 @@ async function create_post(req, res) {
     try {
         const result = await pool.query(
             `INSERT INTO posts
-            (author_id, college_name, title, content, visibility, category,
+            (author_id, college_name, content, visibility, category,
              is_flagged, likes_count, comments_count)
             VALUES
             ($1, (SELECT college_name FROM register WHERE id = $1),
-             $2, $3, $4, $5, $6, $7, $8)
+             $2, $3, $4, false, 0, 0)
             RETURNING *`,
             [
                 author_id,
-                title,
-                content,
+                content.trim(),
                 postVisibility,
                 category,
-                is_flagged ?? false,
-                likes_count ?? 0,
-                comments_count ?? 0,
             ]
         );
 

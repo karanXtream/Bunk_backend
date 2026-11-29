@@ -6,7 +6,11 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "worker": "node workers/friend_Reuest_worker.js",
+    "worker:dev": "nodemon workers/friend_Reuest_worker.js",
+    "email:worker": "node workers/email_worker.js",
+    "workers": "node workers/all_workers.js"
   },
   "keywords": [],
   "author": "",
@@ -14,12 +18,18 @@
   "type": "commonjs",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "bullmq": "^6.7.8",
     "cors": "^2.8.6",
     "dotenv": "^18.0.8",
     "express": "^5.3.0",
+    "handlebars": "^4.7.10",
+    "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^10.6.1",
     "pg": "^8.23.1",
     "prom-client": "^15.1.3",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "winston": "^3.19.0"
   },
   "devDependencies": {
